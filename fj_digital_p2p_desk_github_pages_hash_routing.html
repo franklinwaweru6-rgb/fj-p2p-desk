@@ -1,0 +1,132 @@
+<!-- ... existing code ... -->
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Portal Mode Switcher">
+        <button type="button" id="modeUserBtn" aria-pressed="true" class="mode-btn px-4 py-2 text-sm cursor-pointer">
+          1. User Side (Client Portal)
+        </button>
+        <button type="button" id="modeAnalystBtn" aria-pressed="false" class="mode-btn px-4 py-2 text-sm cursor-pointer">
+          2. Analyst Back Side (Franklin)
+        </button>
+        <button type="button" id="modeOverviewBtn" aria-pressed="false" class="mode-btn px-4 py-2 text-sm cursor-pointer">
+          Hiring Team Overview
+        </button>
+      </div>
+    </div>
+
+    <!-- GitHub Pages Shareable Links Strip -->
+    <div class="border-t border-[#00E676] bg-black">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-bold uppercase text-[#00E676]">GitHub Pages Links:</span>
+          <a id="linkUserHash" href="#user" class="mono underline text-white hover:text-[#00E676]">#user</a>
+          <button type="button" id="copyUserLinkBtn" class="btn-outline-green px-2 py-0.5 text-[11px] cursor-pointer">Copy User Link</button>
+          <a id="linkAnalystHash" href="#analyst" class="mono underline text-[#FF1744] hover:text-white">#analyst</a>
+          <button type="button" id="copyAnalystLinkBtn" class="btn-outline-red px-2 py-0.5 text-[11px] cursor-pointer">Copy Analyst Link</button>
+        </div>
+        <span id="deploymentOriginLabel" class="mono text-[#00E676] truncate">Ready for GitHub Pages</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+<!-- ... existing code ... -->
+      let selectedClientCaseId = cases[0]?.id || null;
+      let selectedAnalystCaseId = cases[0]?.id || null;
+      let analystLocked = false;
+
+      function getBaseShareUrl() {
+        const { origin, pathname } = window.location;
+        if (!origin || origin === 'null' || origin === 'file://') {
+          return 'https://<username>.github.io/<repo>/fj-digital-p2p-desk.html';
+        }
+        return `${origin}${pathname}`;
+      }
+
+      function syncShareLinks() {
+        const base = getBaseShareUrl();
+        const userUrl = `${base}#user`;
+        const analystUrl = `${base}#analyst`;
+        const userAnchor = document.getElementById('linkUserHash');
+        const analystAnchor = document.getElementById('linkAnalystHash');
+        const originLabel = document.getElementById('deploymentOriginLabel');
+
+        if (userAnchor) {
+          userAnchor.href = '#user';
+          userAnchor.textContent = userUrl;
+        }
+        if (analystAnchor) {
+          analystAnchor.href = '#analyst';
+          analystAnchor.textContent = analystUrl;
+        }
+        if (originLabel) {
+          originLabel.textContent = (window.location.origin && window.location.origin !== 'null')
+            ? `Host: ${window.location.host}`
+            : 'Preview Mode · Replace <username>/<repo> after GitHub Pages push';
+        }
+      }
+
+      function parseHashMode() {
+        const hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (hash === 'analyst' || hash === 'backside' || hash === 'desk') return 'analyst';
+        if (hash === 'overview' || hash === 'hiring') return 'overview';
+        return 'user';
+      }
+
+      function loadCases() {
+<!-- ... existing code ... -->
+      function switchMode(mode, options = {}) {
+        const validMode = (mode === 'analyst' || mode === 'overview') ? mode : 'user';
+        const lockOnDirectEntry = Boolean(options.lockOnDirectEntry);
+
+        document.getElementById('side-user').classList.toggle('hidden', validMode !== 'user');
+        document.getElementById('side-analyst').classList.toggle('hidden', validMode !== 'analyst');
+        document.getElementById('side-overview').classList.toggle('hidden', validMode !== 'overview');
+
+        document.getElementById('modeUserBtn').setAttribute('aria-pressed', validMode === 'user' ? 'true' : 'false');
+        document.getElementById('modeAnalystBtn').setAttribute('aria-pressed', validMode === 'analyst' ? 'true' : 'false');
+        document.getElementById('modeOverviewBtn').setAttribute('aria-pressed', validMode === 'overview' ? 'true' : 'false');
+
+        const targetHash = `#${validMode}`;
+        if (window.location.hash !== targetHash) {
+          try {
+            history.replaceState(null, '', targetHash);
+          } catch (e) {
+            window.location.hash = targetHash;
+          }
+        }
+
+        if (validMode === 'analyst') {
+          if (lockOnDirectEntry) analystLocked = true;
+          renderAnalystLockState();
+          if (!analystLocked) renderAnalystQueue();
+        }
+      }
+
+      document.getElementById('modeUserBtn').addEventListener('click', () => switchMode('user'));
+      document.getElementById('modeAnalystBtn').addEventListener('click', () => switchMode('analyst'));
+      document.getElementById('modeOverviewBtn').addEventListener('click', () => switchMode('overview'));
+
+      document.getElementById('copyUserLinkBtn').addEventListener('click', () => {
+        copyText(`${getBaseShareUrl()}#user`, 'User Side link copied.');
+      });
+      document.getElementById('copyAnalystLinkBtn').addEventListener('click', () => {
+        copyText(`${getBaseShareUrl()}#analyst`, 'Analyst Back Side link copied.');
+      });
+
+      window.addEventListener('hashchange', () => {
+        const mode = parseHashMode();
+        switchMode(mode, { lockOnDirectEntry: mode === 'analyst' });
+      });
+
+      function updateKPIs() {
+<!-- ... existing ... -->
+      updateKPIs();
+      renderClientCases();
+      renderAnalystQueue();
+      updateAnalystCalc();
+      syncShareLinks();
+      const initialMode = parseHashMode();
+      switchMode(initialMode, { lockOnDirectEntry: initialMode === 'analyst' });
+    })();
+  </script>
+</body>
+</html>
