@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FJ Digital P2P Desk — Two-Sided Dispute & Escrow Workspace</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #050a06;
+      --green: #00e676;
+      --green-dim: #008f4a;
+      --red: #ff1744;
+      --red-dim: #8a0c24;
+      --text: #ffffff;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    a { color: var(--green); text-decoration: underline; }
+    a.danger { color: var(--red); }
+    .mono { font-family: var(--mono); }
+    .hidden { display: none !important; }
+    header {
+      border-bottom: 2px solid var(--green);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 20px;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--green);
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+    .mode-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button {
+      font-family: var(--sans);
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 2px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      border: 1px solid var(--green);
+      background: var(--bg);
+      color: var(--text);
+    }
+    button[aria-pressed="true"] {
+      background: var(--green);
+      color: var(--bg);
+    }
+    button.red {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    button.red:hover, button.red.solid {
+      background: var(--red);
+      color: var(--text);
+    }
+    button.green-solid {
+      background: var(--green);
+      color: var(--bg);
+    }
+    button.sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+    .links-strip {
+      border-top: 1px solid var(--green-dim);
+      background: var(--bg);
+    }
+    .links-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .links-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .banner {
+      border: 1px solid var(--green);
+      background: var(--panel);
+      padding: 10px 14px;
+      margin: 16px 0;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .banner.error {
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      border: 1px solid var(--green);
+      background: var(--panel);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .card.red-border {
+      border-color: var(--red);
+    }
+    .card h2, .card h3 {
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 1rem;
+      color: var(--green);
+    }
+    .card.red-border h2, .card.red-border h3 {
+      color: var(--red);
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin: 10px 0 4px;
+      color: var(--green);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 10px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--green);
+      font-family: var(--sans);
+      font-size: 0.92rem;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      border: 1px solid var(--green);
+      padding: 12px;
+      background: var(--bg);
+    }
+    .kpi .num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--green);
+      font-family: var(--mono);
+    }
+    .kpi.red .num { color: var(--red); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    th, td {
+      border: 1px solid var(--green-dim);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--bg);
+      color: var(--green);
+      text-transform: uppercase;
+      font-size: 0.76rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+    .badge.open { border-color: var(--red); color: var(--red); }
+    .audit-box {
+      border: 1px solid var(--green-dim);
+      background: var(--bg);
+      padding: 10px;
+      font-size: 0.82rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .audit-item {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--green-dim);
+    }
+    .audit-item:last-child { border-bottom: none; }
+    .macro-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top-row">
+      <div class="brand">
+        <h1>FJ Digital P2P Desk</h1>
+        <p>Demo &amp; Portfolio Workspace — Two-Sided Dispute Intake, Escrow Simulator &amp; Analyst Queue (No Real Funds Held)</p>
+      </div>
+      <div class="mode-group" role="group" aria-label="Portal Mode Switcher">
+        <button type="button" id="modeUserBtn" aria-pressed="true">1. User Side (Client Portal)</button>
+        <button type="button" id="modeAnalystBtn" aria-pressed="false" class="red">2. Analyst Back Side (Franklin)</button>
+        <button type="button" id="modeOverviewBtn" aria-pressed="false">Hiring Team Overview</button>
+      </div>
+    </div>
+    <div class="links-strip">
+      <div class="links-inner">
+        <div class="links-left">
+          <strong style="color:var(--green);text-transform:uppercase;">GitHub Pages Links:</strong>
+          <a id="linkUserHash" href="#user" class="mono">index.html#user</a>
+          <button type="button" id="copyUserLinkBtn" class="sm">Copy User Link</button>
+          <a id="linkAnalystHash" href="#analyst" class="mono danger">index.html#analyst</a>
+          <button type="button" id="copyAnalystLinkBtn" class="sm red">Copy Analyst Link</button>
+        </div>
+        <span id="deploymentOriginLabel" class="mono" style="color:var(--green);">Ready for GitHub Pages</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="toastBanner" class="banner hidden" role="status">
+      <span id="toastText"></span>
+      <button type="button" class="sm" id="toastCloseBtn">Dismiss</button>
+    </div>
+
+    <!-- SIDE 1: USER PORTAL -->
+    <section id="side-user">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit P2P Dispute Case</h2>
+          <p style="font-size:0.88rem;">Cases are stored locally in your browser (<code>localStorage</code>). Export JSON from the Analyst side to transfer between devices.</p>
+          <form id="disputeForm">
+            <label for="roleSelect">Your Role</label>
+            <select id="roleSelect" required>
+              <option value="Buyer">Buyer (Paid, waiting for release)</option>
+              <option value="Seller">Seller (Release disputed / payment not received)</option>
+            </select>
+
+            <label for="corridorSelect">Payment Corridor / Rail</label>
+            <select id="corridorSelect">
+              <option value="M-Pesa (KES)">M-Pesa (KES)</option>
+              <option value="Bank Transfer (NGN)">Bank Transfer (NGN)</option>
+              <option value="Mobile Money (UGX/TZS)">Mobile Money (UGX/TZS)</option>
+              <option value="SEPA / Instant">SEPA / Instant</option>
+            </select>
+
+            <label for="orderRefInput">Order / Reference ID</label>
+            <input id="orderRefInput" type="text" placeholder="e.g. P2P-88412" required />
+
+            <label for="amountInput">Disputed Amount (USD eq.)</label>
+            <input id="amountInput" type="number" step="0.01" min="1" placeholder="250.00" required />
+
+            <label for="evidenceInput">Metadata / Receipt Note (No passwords or full IDs)</label>
+            <input id="evidenceInput" type="text" placeholder="TX hash / timestamp / bank ref" required />
+
+            <label for="summaryInput">Dispute Summary (EN or Kiswahili)</label>
+            <textarea id="summaryInput" placeholder="Describe what happened clearly and chronologically..." required></textarea>
+
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="submit" class="green-solid">Submit Case</button>
+              <button type="button" id="fillDemoCaseBtn" class="sm">Fill Sample Case</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Client Case Profile &amp; Lookup</h2>
+          <label for="lookupInput">Search by Case ID or Order Ref</label>
+          <input id="lookupInput" type="text" placeholder="e.g. FJ-2026-101 or P2P-88412" />
+          <div style="margin-top:12px;overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Role / Rail</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="clientCasesBody"></tbody>
+            </table>
+          </div>
+          <div id="clientCaseDetail" style="margin-top:14px;" class="audit-box">
+            Select a case to inspect its status and audit log.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDE 2: ANALYST BACK SIDE -->
+    <section id="side-analyst" class="hidden">
+      <div id="analystLockCard" class="card red-border">
+        <h2>Analyst Back Side Locked</h2>
+        <p>Enter the demonstration PIN (default: <code class="mono">2026</code>) to access the triage queue, escrow simulator, and bilingual EN/SW macros.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:360px;">
+          <input id="pinInput" type="password" placeholder="Enter PIN (2026)" />
+          <button type="button" id="unlockBtn" class="red solid">Unlock Desk</button>
+        </div>
+      </div>
+
+      <div id="analystWorkspace" class="hidden">
+        <div class="kpis">
+          <div class="kpi"><div class="num" id="kpiTotal">0</div><div>Total Cases</div></div>
+          <div class="kpi red"><div class="num" id="kpiOpen">0</div><div>Open / Escalated</div></div>
+          <div class="kpi"><div class="num" id="kpiResolved">0</div><div>Resolved</div></div>
+          <div class="kpi"><div class="num" id="kpiVolume">$0</div><div>Disputed Volume</div></div>
+        </div>
+
+        <div class="card red-border">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2>Analyst Triage Queue</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="exportJsonBtn" class="sm">Export JSON</button>
+              <label for="importJsonInput" class="sm" style="margin:0;border:1px solid var(--green);padding:5px 10px;cursor:pointer;background:#000;color:var(--green);">Import JSON</label>
+              <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+              <button type="button" id="lockAnalystBtn" class="sm red">Lock Desk</button>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Case ID</th>
+                  <th>Rail</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Triage</th>
+                </tr>
+              </thead>
+              <tbody id="analystCasesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Case Decision &amp; Bilingual Macros</h3>
+            <div id="analystSelectedMeta" class="mono" style="margin-bottom:8px;color:var(--green);">No case selected</div>
+            <label for="statusSelect">Update Status</label>
+            <select id="statusSelect">
+              <option value="Open">Open</option>
+              <option value="Awaiting Proof">Awaiting Proof</option>
+              <option value="Escalated">Escalated</option>
+              <option value="Resolved - Release">Resolved - Release</option>
+              <option value="Resolved - Refund/Cancel">Resolved - Refund/Cancel</option>
+            </select>
+            <label for="analystNoteInput">Analyst Note / Message</label>
+            <textarea id="analystNoteInput" placeholder="Record evidence findings or paste a macro..."></textarea>
+            <div class="macro-row">
+              <button type="button" class="sm" data-macro="en_proof">EN: Request Timestamped Receipt</button>
+              <button type="button" class="sm" data-macro="sw_proof">SW: Omba Risiti Yenye Muda</button>
+              <button type="button" class="sm" data-macro="en_hold">EN: Escrow Hold During Review</button>
+              <button type="button" class="sm" data-macro="sw_hold">SW: Kesi Inakaguliwa</button>
+            </div>
+            <div style="margin-top:12px;">
+              <button type="button" id="saveDecisionBtn" class="green-solid">Save Decision &amp; Log</button>
+            </div>
+            <div id="analystAuditLog" class="audit-box" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="card red-border">
+            <h3>Escrow &amp; Fee Simulator (Demo)</h3>
+            <label for="simAmount">Trade Amount (USD)</label>
+            <input id="simAmount" type="number" value="500" min="1" step="1" />
+            <label for="simFeeBps">Arbitration Buffer (bps, e.g. 25 = 0.25%)</label>
+            <input id="simFeeBps" type="number" value="25" min="0" step="5" />
+            <div id="simOutput" class="audit-box" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIDE 3: HIRING TEAM OVERVIEW -->
+    <section id="side-overview" class="hidden">
+      <div class="card">
+        <h2>Hiring Team Overview — Franklin Waweru</h2>
+        <p><strong>Role Target:</strong> P2P Dispute Analyst (Africa) · <strong>Languages:</strong> English &amp; Kiswahili · <strong>Base:</strong> Juja / Nairobi (EAT)</p>
+        <ul>
+          <li><strong>Evidence-first workflow:</strong> Chronological audit logging, metadata-only evidence notes, and explicit state transitions without custodying real funds.</li>
+          <li><strong>Two-sided architecture:</strong> Clients submit and track cases at <code>#user</code>; analysts triage, apply bilingual macros, and export/import JSON backups at <code>#analyst</code>.</li>
+          <li><strong>Safety boundaries:</strong> Client-side <code>localStorage</code> demo only; no passwords, raw IDs, or billing/charge numbers exposed.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'fj_p2p_desk_cases_v1';
+      const DEMO_PIN = '2026';
+      const MACROS = {
+        en_proof: 'Please upload a timestamped payment receipt showing sender/receiver names, reference ID, and settlement status.',
+        sw_proof: 'Tafadhali pakia risiti yenye tarehe na saa, majina ya mtumaji na mpokeaji, pamoja na nambari ya muamala.',
+        en_hold: 'Escrow remains protected while both parties provide verifiable evidence. Avoid off-platform communication.',
+        sw_hold: 'Akaunti ya escrow imesalia salama wakati ushahidi ukikaguliwa. Epuka mawasiliano nje ya mfumo.'
+      };
+
+      const SEED_CASES = [
+        {
+          id: 'FJ-2026-101',
+          role: 'Buyer',
+          corridor: 'M-Pesa (KES)',
+          orderRef: 'P2P-77410',
+          amount: 180,
+          evidence: 'MPESA-QKL92M · 14:02 EAT',
+          summary: 'Sent M-Pesa transfer; seller states balance not yet reflected.',
+          status: 'Awaiting Proof',
+          audit: [{ at: '2026-12-28 12:10', msg: 'Case created by Buyer.' }]
+        },
+        {
+          id: 'FJ-2026-102',
+          role: 'Seller',
+          corridor: 'Bank Transfer (NGN)',
+          orderRef: 'P2P-77488',
+          amount: 420,
+          evidence: 'NIP-REF-3301 · Pending',
+          summary: 'Buyer marked paid; no incoming settlement in statement.',
+          status: 'Escalated',
+          audit: [{ at: '2026-12-28 13:05', msg: 'Escalated for rail-delay verification.' }]
+        }
+      ];
+
+      let cases = loadCases();
+      let selectedClientCaseId = cases[0]?.id || null;
+      let selectedAnalystCaseId = cases[0]?.id || null;
+      let analystLocked = true;
+
+      function loadCases() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [...SEED_CASES];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) && parsed.length ? parsed : [...SEED_CASES];
+        } catch (e) {
+          return [...SEED_CASES];
+        }
+      }
+
+      function saveCases() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cases));
+        } catch (e) {}
+      }
+
+      function showToast(msg, isError = false) {
+        const banner = document.getElementById('toastBanner');
+        const text = document.getElementById('toastText');
+        text.textContent = msg;
+        banner.classList.toggle('error', Boolean(isError));
+        banner.classList.remove('hidden');
+      }
+
+      function copyText(text, okMsg) {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => fallbackCopy(text, okMsg));
+        } else {
+          fallbackCopy(text, okMsg);
+        }
+      }
+
+      function fallbackCopy(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(okMsg);
+        } catch (e) {
+          showToast('Copy failed. Copy manually: ' + text, true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      function getBaseShareUrl() {
+        const { origin, pathname, protocol } = window.location;
+        if (!origin || origin === 'null' || protocol === 'file:') {
+          return 'https://franklinwaweru6-rgb.github.io/fj-p2p-desk/index.html';
+        }
+        const cleanPath = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
+        return `${origin}${cleanPath}`;
+      }
+
+      function syncShareLinks() {
+        const base = getBaseShareUrl();
+        const userUrl = `${base}#user`;
+        const analystUrl = `${base}#analyst`;
+        const uEl = document.getElementById('linkUserHash');
+        const aEl = document.getElementById('linkAnalystHash');
+        const label = document.getElementById('deploymentOriginLabel');
+        if (uEl) { uEl.href = '#user'; uEl.textContent = userUrl; }
+        if (aEl) { aEl.href = '#analyst'; aEl.textContent = analystUrl; }
+        if (label) {
+          label.textContent = (window.location.origin && window.location.origin !== 'null')
+            ? `Host: ${window.location.host}`
+            : 'Local Preview · GitHub Pages index.html';
+        }
+      }
+
+      function parseHashMode() {
+        const h = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (h === 'analyst' || h === 'backside' || h === 'desk') return 'analyst';
+        if (h === 'overview' || h === 'hiring') return 'overview';
+        return 'user';
+      }
+
+      function renderAnalystLockState() {
+        document.getElementById('analystLockCard').classList.toggle('hidden', !analystLocked);
+        document.getElementById('analystWorkspace').classList.toggle('hidden', analystLocked);
+      }
+
+      function switchMode(mode, options = {}) {
+        const valid = (mode === 'analyst' || mode === 'overview') ? mode : 'user';
+        document.getElementById('side-user').classList.toggle('hidden', valid !== 'user');
+        document.getElementById('side-analyst').classList.toggle('hidden', valid !== 'analyst');
+        document.getElementById('side-overview').classList.toggle('hidden', valid !== 'overview');
+
+        document.getElementById('modeUserBtn').setAttribute('aria-pressed', String(valid === 'user'));
+        document.getElementById('modeAnalystBtn').setAttribute('aria-pressed', String(valid === 'analyst'));
+        document.getElementById('modeOverviewBtn').setAttribute('aria-pressed', String(valid === 'overview'));
+
+        const targetHash = `#${valid}`;
+        if (window.location.hash !== targetHash) {
+          try { history.replaceState(null, '', targetHash); } catch (e) { window.location.hash = targetHash; }
+        }
+
+        if (valid === 'analyst') {
+          if (options.lockOnDirectEntry) analystLocked = true;
+          renderAnalystLockState();
+          if (!analystLocked) {
+            renderAnalystQueue();
+            renderAnalystDetail();
+          }
+        }
+      }
+
+      function updateKPIs() {
+        const total = cases.length;
+        const open = cases.filter(c => !c.status.startsWith('Resolved')).length;
+        const resolved = total - open;
+        const vol = cases.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+        document.getElementById('kpiTotal').textContent = total;
+        document.getElementById('kpiOpen').textContent = open;
+        document.getElementById('kpiResolved').textContent = resolved;
+        document.getElementById('kpiVolume').textContent = `$${vol.toFixed(0)}`;
+      }
+
+      function renderClientCases() {
+        const q = (document.getElementById('lookupInput').value || '').trim().toLowerCase();
+        const filtered = cases.filter(c =>
+          !q || c.id.toLowerCase().includes(q) || c.orderRef.toLowerCase().includes(q)
+        );
+        const tbody = document.getElementById('clientCasesBody');
+        tbody.innerHTML = filtered.map(c => {
+          const isOpen = !c.status.startsWith('Resolved');
+          return `<tr>
+            <td class="mono">${c.id}</td>
+            <td>${c.role} · ${c.corridor}</td>
+            <td class="mono">$${Number(c.amount).toFixed(2)}</td>
+            <td><span class="badge ${isOpen ? 'open' : ''}">${c.status}</span></td>
+            <td><button type="button" class="sm" data-view-client="${c.id}">Inspect</button></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="5">No matching cases.</td></tr>';
+
+        const active = cases.find(c => c.id === selectedClientCaseId) || filtered[0];
+        const detail = document.getElementById('clientCaseDetail');
+        if (!active) {
+          detail.textContent = 'No case selected.';
+          return;
+        }
+        detail.innerHTML = `
+          <div><strong>${active.id}</strong> (${active.orderRef}) — <span class="badge ${!active.status.startsWith('Resolved') ? 'open' : ''}">${active.status}</span></div>
+          <div style="margin-top:4px;">Evidence note: ${active.evidence}</div>
+          <div style="margin-top:4px;">Summary: ${active.summary}</div>
+          <div style="margin-top:8px;">${active.audit.map(a => `<div class="audit-item"><span class="mono">[${a.at}]</span> ${a.msg}</div>`).join('')}</div>
+        `;
+      }
+
+      function renderAnalystQueue() {
+        const tbody = document.getElementById('analystCasesBody');
+        tbody.innerHTML = cases.map(c => {
+          const isOpen = !c.status.startsWith('Resolved');
+          return `<tr>
+            <td class="mono">${c.id}</td>
+            <td>${c.corridor}</td>
+            <td class="mono">$${Number(c.amount).toFixed(2)}</td>
+            <td><span class="badge ${isOpen ? 'open' : ''}">${c.status}</span></td>
+            <td><button type="button" class="sm" data-select-analyst="${c.id}">Open</button></td>
+          </tr>`;
+        }).join('');
+      }
+
+      function renderAnalystDetail() {
+        const c = cases.find(x => x.id === selectedAnalystCaseId) || cases[0];
+        if (!c) return;
+        selectedAnalystCaseId = c.id;
+        document.getElementById('analystSelectedMeta').textContent = `${c.id} | Order ${c.orderRef} | ${c.role} | $${Number(c.amount).toFixed(2)}`;
+        document.getElementById('statusSelect').value = c.status;
+        document.getElementById('analystAuditLog').innerHTML = c.audit
+          .map(a => `<div class="audit-item"><span class="mono">[${a.at}]</span> ${a.msg}</div>`)
+          .join('');
+      }
+
+      function updateAnalystCalc() {
+        const amt = Math.max(0, Number(document.getElementById('simAmount').value) || 0);
+        const bps = Math.max(0, Number(document.getElementById('simFeeBps').value) || 0);
+        const fee = (amt * bps) / 10000;
+        const net = Math.max(0, amt - fee);
+        document.getElementById('simOutput').innerHTML = `
+          <div>Gross Escrow: <strong class="mono">$${amt.toFixed(2)}</strong></div>
+          <div>Arbitration Buffer (${bps} bps): <strong class="mono" style="color:var(--red);">$${fee.toFixed(2)}</strong></div>
+          <div>Net Release Reference: <strong class="mono" style="color:var(--green);">$${net.toFixed(2)}</strong></div>
+        `;
+      }
+
+      document.getElementById('disputeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextNum = 100 + cases.length + 1;
+        const newCase = {
+          id: `FJ-2026-${nextNum}`,
+          role: document.getElementById('roleSelect').value,
+          corridor: document.getElementById('corridorSelect').value,
+          orderRef: document.getElementById('orderRefInput').value.trim(),
+          amount: Number(document.getElementById('amountInput').value) || 0,
+          evidence: document.getElementById('evidenceInput').value.trim(),
+          summary: document.getElementById('summaryInput').value.trim(),
+          status: 'Open',
+          audit: [{ at: new Date().toISOString().slice(0, 16).replace('T', ' '), msg: 'Submitted via User Portal.' }]
+        };
+        cases.unshift(newCase);
+        selectedClientCaseId = newCase.id;
+        selectedAnalystCaseId = newCase.id;
+        saveCases();
+        updateKPIs();
+        renderClientCases();
+        if (!analystLocked) { renderAnalystQueue(); renderAnalystDetail(); }
+        e.target.reset();
+        showToast(`Case ${newCase.id} created and saved locally.`);
+      });
+
+      document.getElementById('fillDemoCaseBtn').addEventListener('click', () => {
+        document.getElementById('orderRefInput').value = 'P2P-99021';
+        document.getElementById('amountInput').value = '310';
+        document.getElementById('evidenceInput').value = 'TX-88219 · 16:40 EAT';
+        document.getElementById('summaryInput').value = 'Buyer sent funds; requesting confirmation before release.';
+      });
+
+      document.getElementById('lookupInput').addEventListener('input', renderClientCases);
+      document.getElementById('clientCasesBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-view-client]');
+        if (!btn) return;
+        selectedClientCaseId = btn.getAttribute('data-view-client');
+        renderClientCases();
+      });
+
+      document.getElementById('unlockBtn').addEventListener('click', () => {
+        const pin = document.getElementById('pinInput').value.trim();
+        if (pin === DEMO_PIN) {
+          analystLocked = false;
+          document.getElementById('pinInput').value = '';
+          renderAnalystLockState();
+          renderAnalystQueue();
+          renderAnalystDetail();
+          showToast('Analyst Back Side unlocked.');
+        } else {
+          showToast('Invalid demo PIN. Use 2026.', true);
+        }
+      });
+
+      document.getElementById('lockAnalystBtn').addEventListener('click', () => {
+        analystLocked = true;
+        renderAnalystLockState();
+        showToast('Analyst Back Side locked.');
+      });
+
+      document.getElementById('analystCasesBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-analyst]');
+        if (!btn) return;
+        selectedAnalystCaseId = btn.getAttribute('data-select-analyst');
+        renderAnalystDetail();
+      });
+
+      document.querySelectorAll('[data-macro]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-macro');
+          document.getElementById('analystNoteInput').value = MACROS[key] || '';
+        });
+      });
+
+      document.getElementById('saveDecisionBtn').addEventListener('click', () => {
+        const c = cases.find(x => x.id === selectedAnalystCaseId);
+        if (!c) return;
+        const nextStatus = document.getElementById('statusSelect').value;
+        const note = document.getElementById('analystNoteInput').value.trim();
+        c.status = nextStatus;
+        c.audit.unshift({
+          at: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          msg: `Status -> ${nextStatus}${note ? ': ' + note : ''}`
+        });
+        document.getElementById('analystNoteInput').value = '';
+        saveCases();
+        updateKPIs();
+        renderClientCases();
+        renderAnalystQueue();
+        renderAnalystDetail();
+        showToast(`Updated ${c.id} to ${nextStatus}.`);
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(cases, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'fj-p2p-cases-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported JSON case backup.');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '[]'));
+            if (!Array.isArray(parsed)) throw new Error('Invalid format');
+            cases = parsed;
+            selectedClientCaseId = cases[0]?.id || null;
+            selectedAnalystCaseId = cases[0]?.id || null;
+            saveCases();
+            updateKPIs();
+            renderClientCases();
+            renderAnalystQueue();
+            renderAnalystDetail();
+            showToast(`Imported ${cases.length} cases.`);
+          } catch (err) {
+            showToast('Could not import JSON file.', true);
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('simAmount').addEventListener('input', updateAnalystCalc);
+      document.getElementById('simFeeBps').addEventListener('input', updateAnalystCalc);
+
+      document.getElementById('modeUserBtn').addEventListener('click', () => switchMode('user'));
+      document.getElementById('modeAnalystBtn').addEventListener('click', () => switchMode('analyst'));
+      document.getElementById('modeOverviewBtn').addEventListener('click', () => switchMode('overview'));
+
+      document.getElementById('copyUserLinkBtn').addEventListener('click', () => copyText(`${getBaseShareUrl()}#user`, 'User link copied.'));
+      document.getElementById('copyAnalystLinkBtn').addEventListener('click', () => copyText(`${getBaseShareUrl()}#analyst`, 'Analyst link copied.'));
+      document.getElementById('toastCloseBtn').addEventListener('click', () => document.getElementById('toastBanner').classList.add('hidden'));
+
+      window.addEventListener('hashchange', () => {
+        const mode = parseHashMode();
+        switchMode(mode, { lockOnDirectEntry: mode === 'analyst' });
+      });
+
+      updateKPIs();
+      renderClientCases();
+      updateAnalystCalc();
+      syncShareLinks();
+      const initialMode = parseHashMode();
+      switchMode(initialMode, { lockOnDirectEntry: initialMode === 'analyst' });
+    })();
+  </script>
+</body>
+</html>
